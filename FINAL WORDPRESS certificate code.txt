@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A3 School Leaving Certificate Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;700&family=Montserrat:wght@400;600;700&family=Dancing+Script:wght@700&family=Arvo:wght@400;700&family=PT+Sans:wght@400;700&family=Poppins:wght@600;700&family=Source+Sans+Pro:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Page Styling --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* --- OVERLAY CONTAINER --- */
+        /* This new container will cover the entire screen */
+        #certificate-overlay-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99999; /* Ensures it's on top of other content */
+            background-color: #e9ecef;
+            overflow-y: auto; /* Allows scrolling if content is too long */
+            box-sizing: border-box;
+
+            /* Original body styles for layout are moved here */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* --- Main Layout Containers --- */
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1800px;
+            gap: 30px;
+        }
+
+        #form-container {
+            flex: 1;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 1500px;
+            height: 90vh;
+            overflow-y: auto;
+            transition: max-width 0.3s ease;
+        }
+
+        /* --- Preview Section Styling --- */
+        #preview-section {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Common class for all certificate previews */
+        .certificate-preview {
+            width: 255mm;
+            height: 420mm;
+            transform-origin: top center;
+            transition: transform 0.3s ease;
+            box-sizing: border-box;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        b { font-weight: 900; } 
+
+        /* --- Form Styling --- */
+        .form-section { margin-bottom: 25px; border-bottom: 1px solid #dee2e6; padding-bottom: 25px; }
+        .form-section:last-of-type { border-bottom: none; }
+        h1, h2, h3 { color: #0056b3; text-align: center; margin-bottom: 20px; }
+        #preview-section h2 { font-size: 1.5em; color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #495057; }
+        input[type="text"], input[type="date"], input[type="tel"], select { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; transition: border-color 0.2s; background-color: #fff; }
+        input:focus, select:focus { border-color: #80bdff; outline: none; }
+        .action-btn { display: block; width: 100%; padding: 15px; border: none; color: white; font-size: 18px; font-weight: bold; cursor: pointer; border-radius: 5px; transition: background-color 0.3s; margin-top: 10px; }
+        .radio-group { display: flex; align-items: center; gap: 20px; }
+        .radio-group label { margin-bottom: 0; font-weight: normal; }
+        .radio-group input[type="radio"] { width: auto; margin-right: 5px;}
+        .checkbox-group { display: flex; align-items: center; margin-bottom: 10px; }
+        .checkbox-group input[type="checkbox"] { width: auto; margin-right: 10px; }
+        .checkbox-group label { margin-bottom: 0; font-weight: normal; }
+        
+        /* --- Button Colors --- */
+        #premium-preview-2-btn { background-color: #001f3f; } /* Navy */
+        #premium-preview-2-btn:hover { background-color: #001124; }
+        
+        #premium-preview-4-btn { background-color: #2E8B57; } /* SeaGreen */
+        #premium-preview-4-btn:hover { background-color: #256d45; }
+        
+        #premium-preview-5-btn { background-color: #004080; } /* Deep Blue */
+        #premium-preview-5-btn:hover { background-color: #003366; }
+        
+        #premium-preview-6-btn { background-color: #2E8B57; }
+        #premium-preview-6-btn:hover { background-color: #256d45; }
+        
+        #premium-preview-8-btn { background-color: #3A7D7C; } /* Light Green/Teal */
+        #premium-preview-8-btn:hover { background-color: #2C5E5E; }
+        
+        #premium-preview-10-btn { background-color: #00695C; } /* Teal Green */
+        #premium-preview-10-btn:hover { background-color: #004D40; }
+
+        #premium-preview-11-btn { background-color: #4A148C; } /* Deep Purple */
+        #premium-preview-11-btn:hover { background-color: #380f6b; }
+
+        /* --- New Download Button Styling --- */
+        .download-btn {
+            background: #28a745;
+            margin-top: 5px;
+        }
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        /* --- Disabled Download Button Styling (NEW) --- */
+        .download-btn:disabled, .download-btn.disabled-btn {
+            background-color: #a5d6a7;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+            transform: none;
+        }
+        .download-btn:disabled:hover, .download-btn.disabled-btn:hover {
+             background-color: #a5d6a7;
+        }
+
+
+        /* --- Premium Preview 2 Styling --- */
+        #premium-preview-2-container {
+            background-color: #e9ecef; 
+            padding: 8mm 10mm; /* MODIFIED */
+            font-family: 'Lato', sans-serif;
+            display: none; flex-direction: column; position: relative;
+        }
+        .p2-main-frame { background-color: #fdfcf9; border: 2px solid #001f3f; flex-grow: 1; padding: 2mm; display: flex; }
+        .p2-inner-frame {
+            border: 5px solid #D4AF37; width: 100%; padding: 8mm; display: flex; flex-direction: column; position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-48 0c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zM11 68c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48-47c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7z' fill='%23001f3f' fill-opacity='0.04' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .p2-body-content { flex-grow: 1; }
+        .p2-header { text-align: center; margin-bottom: 6px; } /* MODIFIED */
+        .p2-header .p2-school-name-main { font-family: 'Playfair Display', serif; font-size: 36pt; font-weight: 700; color: #001f3f; text-transform: uppercase; margin-bottom: 5px; }
+        .p2-header h1 { font-family: 'Playfair Display', serif; font-size: 22pt; font-weight: 700; color: #001f3f; margin: 0; }
+        .p2-header p { font-family: 'Playfair Display', serif; font-size: 14pt; color: #D4AF37; margin: 5px 0; font-weight: 700; }
+        .p2-meta-info { display: flex; justify-content: space-between; font-size: 12pt; border-top: 1px solid #d4af37; border-bottom: 1px solid #d4af37; padding: 3px 0; margin-bottom: 8px; color: #333; }
+        .p2-section { margin-bottom: 6px; } /* MODIFIED */
+        .p2-section h3 { font-family: 'Playfair Display', serif; font-size: 18pt; color: #001f3f; margin: 4mm 0 3mm 0; border-bottom: 2px solid #D4AF37; padding-bottom: 3px; text-align: left; }
+        .p2-attestation p { font-size: 14pt; line-height: 1.5; text-align: justify; color: #001f3f;}
+        .p2-attestation b { font-weight: 700; }
+        .p2-info-grid { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 12pt; color: #001f3f;} /* MODIFIED */
+        .p2-info-grid .info-item { display: grid; grid-template-columns: 300px 1fr; border-bottom: 1px dotted #D4AF37; padding-bottom: 2px; } /* MODIFIED */
+        .p2-info-grid .label { font-weight: bold; }
+        .p2-info-grid .value { font-family: 'Lato', sans-serif; font-weight: bold; }
+        .p2-conduct-list { list-style: none; padding-left: 0; margin-top: 4mm; color: #333; }
+        .p2-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23D4AF37" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/></svg>') no-repeat left center; padding-left: 25px; margin-bottom: 4px; font-size: 12pt; }
+        .p2-conduct-list b { color: #001f3f; }
+        .p2-footer { margin-top: auto; padding-top: 5px; border-top: 1px solid #D4AF37; flex-direction: column; align-items: stretch; } /* MODIFIED */
+        .p2-authorization { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12pt; width: 100%;} /* MODIFIED */
+        .p2-auth-signature { text-align: center; color: #001f3f; width: 45%;}
+        .p2-auth-signature b { color: #001f3f; font-family: 'Lato', sans-serif; font-weight: bold;}
+        .p2-auth-signature .line { border-bottom: 1px solid #001f3f; width: 250px; margin: 12px auto 5px auto; } /* MODIFIED */
+        .p2-footer .p2-invalid-note { text-align: center; font-style: italic; font-size: 11pt; margin: 10px 0; color: #555; }
+        .p2-footer h3 { font-family: 'Playfair Display', serif; font-size: 14pt; margin-top: 8px; color: #001f3f; text-align: left;}
+        .p2-footer p { font-size: 11pt; margin: 4px 0 0 0; color: #333; text-align: left;}
+        .p2-footer b { color: #001f3f; }
+
+        /* --- Premium Preview 4 Styling --- */
+        #premium-preview-4-container {
+            background-color: #f0f7f0; 
+            padding: 8mm 10mm; /* MODIFIED */
+            font-family: 'Roboto', sans-serif;
+            display: none; flex-direction: column; position: relative;
+        }
+        .p4-main-frame { background-color: #ffffff; border: 2px solid #004d40; flex-grow: 1; padding: 2mm; display: flex; }
+        .p4-inner-frame {
+            border: 5px solid #50C878; width: 100%; 
+            padding: 8mm; /* MODIFIED */
+            display: flex; flex-direction: column; position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-48 0c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zM11 68c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48-47c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7z' fill='%231E8449' fill-opacity='0.06' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .p4-body-content { flex-grow: 1; }
+        .p4-header { text-align: center; margin-bottom: 6px; } /* MODIFIED */
+        .p4-header .p4-school-name-main { font-family: 'Merriweather', serif; font-size: 36pt; font-weight: 700; color: #004d40; text-transform: uppercase; margin-bottom: 5px; }
+        .p4-header h1 { font-family: 'Merriweather', serif; font-size: 22pt; font-weight: bold; color: #004d40; margin:0; }
+        .p4-header p { font-size: 14pt; margin-top: 7px; color: #333; }
+        .p4-meta { display: flex; justify-content: space-between; font-size: 12pt; margin-bottom: 10px; color: #333;}
+        .p4-section { margin-bottom: 6px; } /* MODIFIED */
+        .p4-section h3 { font-family: 'Merriweather', serif; font-size: 18pt; border-bottom: 2px solid #50C878; padding-bottom: 4px; margin-bottom: 8px; text-align: left; color: #004d40; }
+        .p4-attestation p { font-size: 14pt; line-height: 1.5; text-align: justify; color: #333;}
+        .p4-attestation b { color: #2E8B57; }
+        .p4-info-grid { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 12pt; } /* MODIFIED */
+        .p4-info-grid .info-item { display: grid; grid-template-columns: 300px 1fr; border-bottom: 1px dotted #a7d7a9; padding-bottom: 2px; } /* MODIFIED */
+        .p4-info-grid .label { font-weight: bold; color: #333; }
+        .p4-info-grid .value { font-family: 'Roboto', sans-serif; color: #2E8B57; font-weight: bold; }
+        .p4-conduct-list { list-style: none; padding-left: 0; margin-top: 4mm; color: #333;}
+        .p4-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%232E8B57" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/></svg>') no-repeat left center; padding-left: 25px; margin-bottom: 5px; font-size: 12pt; }
+        .p4-conduct-list b { color: #004d40; }
+        .p4-footer { margin-top: auto; padding-top: 5px; border-top: 1px solid #50C878; } /* MODIFIED */
+        .p4-authorization { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12pt; } /* MODIFIED */
+        .p4-auth-signature { text-align: center; color: #004d40;}
+        .p4-auth-signature b { color: #333; }
+        .p4-auth-signature .line { border-bottom: 1px solid #004d40; width: 250px; margin: 12px 0 5px 0; } /* MODIFIED */
+        .p4-footer .p4-invalid-note { text-align: center; font-style: italic; font-size: 11pt; margin: 10px 0; color: #555; }
+        .p4-footer h3 { font-family: 'Merriweather', serif; font-size: 14pt; margin-top: 8px; color: #004d40;}
+        .p4-footer p { font-size: 11pt; margin: 5px 0 0 0; color: #333;}
+        .p4-footer b { color: #2E8B57; }
+
+        /* --- Preview 5 Styling --- */
+        #premium-preview-5-container {
+            background-color: #e9ecef;
+            padding: 8mm 10mm; /* MODIFIED */
+            font-family: 'Lato', sans-serif;
+            color: #333;
+            display: flex; 
+            flex-direction: column;
+            position: relative;
+        }
+        .p5-main-frame {
+            background-color: #F8F8F8; /* Light Off-White */
+            border: 2px solid #004080; /* Deep Blue */
+            flex-grow: 1;
+            padding: 2mm;
+            display: flex;
+        }
+        .p5-inner-frame {
+            border: 5px solid #008080; /* Teal Green */
+            width: 100%;
+            padding: 8mm; /* MODIFIED */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%23004080' fill-opacity='0.05' d='M0 10L10 0L20 10L10 20z'/%3E%3C/svg%3E");
+        }
+        .p5-body-content { flex-grow: 1; }
+        .p5-header { text-align: center; margin-bottom: 6px; } /* MODIFIED */
+        .p5-header .p5-school-name-main {
+            font-family: 'Playfair Display', serif;
+            font-size: 34pt;
+            font-weight: 700;
+            color: #008080; /* Teal Green */
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+        }
+        .p5-header .p5-title {
+            font-family: 'Lato', sans-serif;
+            font-size: 22pt;
+            font-weight: bold;
+            color: #004080; /* Deep Blue */
+            margin: 0;
+        }
+        .p5-header p { font-size: 14pt; margin-top: 7px; color: #333; }
+        .p5-meta { display: flex; justify-content: space-between; font-size: 12pt; margin-bottom: 10px; color: #333;}
+        .p5-section { margin-bottom: 6px; } /* MODIFIED */
+        .p5-section h3 { font-family: 'Merriweather', serif; font-size: 18pt; border-bottom: 2px solid #008080; padding-bottom: 4px; margin-bottom: 8px; text-align: left; color: #004080; }
+        .p5-attestation p { font-size: 14pt; line-height: 1.5; text-align: justify; color: #333;}
+        .p5-attestation b { color: #004080; }
+        .p5-info-grid { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 12pt; } /* MODIFIED */
+        .p5-info-grid .info-item { display: grid; grid-template-columns: 300px 1fr; border-bottom: 1px dotted #008080; padding-bottom: 2px; } /* MODIFIED */
+        .p5-info-grid .label { font-weight: bold; color: #333; }
+        .p5-info-grid .value { font-family: 'Lato', sans-serif; color: #004080; font-weight: bold; }
+        .p5-conduct-list { list-style: none; padding-left: 0; margin-top: 4mm; color: #333;}
+        .p5-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23008080" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/></svg>') no-repeat left center; padding-left: 25px; margin-bottom: 5px; font-size: 12pt; }
+        .p5-conduct-list b { color: #004080; }
+        .p5-footer { margin-top: auto; padding-top: 5px; border-top: 1px solid #008080; } /* MODIFIED */
+        .p5-authorization { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12pt; } /* MODIFIED */
+        .p5-auth-signature { text-align: center; color: #004080;}
+        .p5-auth-signature b { color: #333; }
+        .p5-auth-signature .line { border-bottom: 1px solid #004080; width: 250px; margin: 12px 0 5px 0; } /* MODIFIED */
+        .p5-footer .p5-invalid-note { text-align: center; font-style: italic; font-size: 11pt; margin: 10px 0; color: #555; }
+        .p5-footer h3 { font-family: 'Merriweather', serif; font-size: 14pt; margin-top: 8px; color: #004080;}
+        .p5-footer p { font-size: 11pt; margin: 5px 0 0 0; color: #333;}
+        .p5-footer b { color: #004080; }
+
+        /* --- Preview 6 Styling --- */
+        #premium-preview-6-container {
+            background-color: #f0f7f0; 
+            padding: 8mm 10mm 8mm 10mm;
+            font-family: 'PT Sans', sans-serif;
+            display: none; 
+            flex-direction: column; 
+            position: relative;
+        }
+        .p6-main-frame { background-color: #ffffff; border: 2px solid #004d40; flex-grow: 1; padding: 2mm; display: flex; }
+        .p6-inner-frame {
+            border: 5px solid #50C878; width: 100%; 
+            padding: 8mm;
+            display: flex; flex-direction: column; position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%23e8f5e9' fill-opacity='0.4' d='M0 10L10 0L20 10L10 20z'/%3E%3C/svg%3E");
+        }
+        .p6-body-content { flex-grow: 1; }
+        .p6-header { text-align: center; margin-bottom: 6px; }
+        .p6-header .p6-school-name-main {
+            font-family: 'Merriweather', serif;
+            font-size: 34pt;
+            font-weight: 700;
+            color: #004d40;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .p6-header h1 { 
+            font-family: 'Arvo', serif; 
+            font-size: 18pt; 
+            font-weight: bold; 
+            color: #004d40; 
+            margin:0;
+            letter-spacing: 1px;
+        }
+        .p6-header p { font-size: 13pt; margin-top: 5px; color: #333; }
+        .p6-meta { display: flex; justify-content: space-between; font-size: 12pt; margin-bottom: 6px; color: #333;}
+        .p6-section { margin-bottom: 6px; }
+        .p6-section h3 { font-family: 'Arvo', serif; font-size: 17pt; border-bottom: 2px solid #50C878; padding-bottom: 3px; margin-bottom: 5px; text-align: left; color: #004d40; }
+        .p6-attestation p { font-size: 13pt; line-height: 1.45; text-align: justify; color: #333;}
+        .p6-attestation b { color: #1E8449; }
+        .p6-info-grid { display: grid; grid-template-columns: 1fr; gap: 3px; font-size: 11pt; }
+        .p6-info-grid .info-item { display: grid; grid-template-columns: 280px 1fr; border-bottom: 1px dotted #a7d7a9; padding-bottom: 2px; }
+        .p6-info-grid .label { font-weight: bold; color: #333; }
+        .p6-info-grid .value { font-family: 'PT Sans', sans-serif; color: #1E8449; font-weight: bold; }
+        .p6-conduct-list { list-style: none; padding-left: 0; margin-top: 3mm; color: #333;}
+        .p6-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%232E8B57" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/></svg>') no-repeat left center; padding-left: 25px; margin-bottom: 4px; font-size: 11pt; }
+        .p6-conduct-list b { color: #004d40; }
+        .p6-footer { margin-top: auto; padding-top: 5px; border-top: 1px solid #50C878; }
+        .p6-authorization { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12pt; }
+        .p6-auth-signature { text-align: center; color: #004d40;}
+        .p6-auth-signature b { color: #333; }
+        .p6-auth-signature .line { border-bottom: 1px solid #004d40; width: 250px; margin: 12px 0 5px 0; }
+        .p6-footer .invalid-note { text-align: center; font-style: italic; font-size: 10pt; margin: 8px 0; color: #555; }
+        .p6-footer h3 { font-family: 'Arvo', serif; font-size: 13pt; margin-top: 6px; color: #004d40;}
+        .p6-footer p { font-size: 10pt; margin: 3px 0 0 0; color: #333;}
+        .p6-footer b { color: #1E8449; }
+
+        /* --- Premium Preview 8 Styling --- */
+        #premium-preview-8-container {
+            background-color: #f0f8f0; /* Honeydew */
+            padding: 10mm;
+            font-family: 'Source Sans Pro', sans-serif;
+            color: #2F4F4F; /* DarkSlateGray */
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+        .p8-main-frame {
+            background-color: #ffffff;
+            border: 2px solid #3A7D7C; /* Light Green/Teal */
+            flex-grow: 1;
+            padding: 2mm;
+            display: flex;
+        }
+        .p8-inner-frame {
+            border: 5px solid #8FBC8F; /* DarkSeaGreen */
+            width: 100%;
+            padding: 10mm;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233A7D7C' fill-opacity='0.05'%3E%3Crect x='50' width='50' height='50'/%3E%3Crect y='50' width='50' height='50'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .p8-body-content { flex-grow: 1; }
+        .p8-header { text-align: center; margin-bottom: 10px; }
+        .p8-header .p8-school-name-main {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32pt;
+            font-weight: 700;
+            color: #3A7D7C;
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+        }
+        .p8-header .p8-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20pt;
+            font-weight: bold;
+            color: #2F4F4F;
+            margin: 0;
+        }
+        .p8-header p { font-size: 13pt; margin-top: 7px; color: #333; }
+        .p8-meta { display: flex; justify-content: space-between; font-size: 11pt; margin-bottom: 10px; color: #333;}
+        .p8-section { margin-bottom: 10px; }
+        .p8-section h3 { font-family: 'Montserrat', sans-serif; font-size: 16pt; border-bottom: 2px solid #8FBC8F; padding-bottom: 4px; margin-bottom: 8px; text-align: left; color: #2F4F4F; font-weight: 700;}
+        .p8-attestation p { font-size: 13pt; line-height: 1.5; text-align: justify; color: #2F4F4F;}
+        .p8-attestation b { color: #3A7D7C; }
+        .p8-info-grid { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 11pt; }
+        .p8-info-grid .info-item { display: grid; grid-template-columns: 280px 1fr; border-bottom: 1px dotted #8FBC8F; padding-bottom: 3px; }
+        .p8-info-grid .label { font-weight: 600; color: #2F4F4F; }
+        .p8-info-grid .value { font-family: 'Source Sans Pro', sans-serif; color: #3A7D7C; font-weight: 700; }
+        .p8-conduct-list { list-style: none; padding-left: 0; margin-top: 4mm; color: #333;}
+        .p8-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%233A7D7C" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/></svg>') no-repeat left center; padding-left: 25px; margin-bottom: 5px; font-size: 12pt; }
+        .p8-conduct-list b { color: #2F4F4F; }
+        .p8-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid #8FBC8F; }
+        .p8-authorization { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11pt; }
+        .p8-auth-signature { text-align: center; color: #2F4F4F;}
+        .p8-auth-signature b { color: #333; }
+        .p8-auth-signature .line { border-bottom: 1px solid #3A7D7C; width: 250px; margin: 15px 0 5px 0; }
+        .p8-footer .p8-invalid-note { text-align: center; font-style: italic; font-size: 10pt; margin: 10px 0; color: #555; }
+        .p8-footer h3 { font-family: 'Montserrat', sans-serif; font-size: 12pt; margin-top: 8px; color: #2F4F4F; font-weight: 700;}
+        .p8-footer p { font-size: 10pt; margin: 5px 0 0 0; color: #333;}
+        .p8-footer b { color: #3A7D7C; }
+
+        /* --- Premium Preview 10 Styling --- */
+        #premium-preview-10-container {
+            background-color: #F1F8E9; /* Very Light Green */
+            padding: 10mm;
+            font-family: 'Source Sans Pro', sans-serif;
+            color: #2F4F4F; /* DarkSlateGray */
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+        .p10-main-frame {
+            background-color: #ffffff;
+            border: 2px solid #00695C; /* Teal Green */
+            flex-grow: 1;
+            padding: 2mm;
+            display: flex;
+        }
+        .p10-inner-frame {
+            border: 5px solid #A5D6A7; /* Light Green */
+            width: 100%;
+            padding: 10mm;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2300695C' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .p10-body-content { flex-grow: 1; }
+        .p10-header { text-align: center; margin-bottom: 10px; }
+        .p10-header .p10-school-name-main {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 34pt;
+            font-weight: 700;
+            color: #00695C;
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+            letter-spacing: 1px;
+        }
+        .p10-header .p10-title {
+            font-family: 'Arvo', serif;
+            font-size: 20pt;
+            font-weight: bold;
+            color: #2F4F4F;
+            margin: 0;
+        }
+        .p10-header p { font-size: 13pt; margin-top: 7px; color: #333; }
+        .p10-meta { display: flex; justify-content: space-between; font-size: 11pt; margin-bottom: 10px; color: #333;}
+        .p10-section { margin-bottom: 10px; }
+        .p10-section h3 { font-family: 'Montserrat', sans-serif; font-size: 17pt; border-bottom: 2px solid #A5D6A7; padding-bottom: 4px; margin-bottom: 8px; text-align: left; color: #00695C; font-weight: 600;}
+        .p10-attestation p { font-size: 13.5pt; line-height: 1.55; text-align: justify; color: #2F4F4F;}
+        .p10-attestation b { color: #00695C; font-weight: 700; }
+        .p10-info-grid { display: grid; grid-template-columns: 1fr; gap: 4px; font-size: 12pt; }
+        .p10-info-grid .info-item { display: grid; grid-template-columns: 290px 1fr; border-bottom: 1px dotted #A5D6A7; padding-bottom: 3px; }
+        .p10-info-grid .label { font-weight: 600; color: #2F4F4F; }
+        .p10-info-grid .value { font-family: 'Source Sans Pro', sans-serif; color: #00695C; font-weight: 700; }
+        .p10-conduct-list { list-style: none; padding-left: 0; margin-top: 4mm; color: #333;}
+        .p10-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%2300695C" class="bi bi-check-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>') no-repeat left center; padding-left: 28px; margin-bottom: 6px; font-size: 12pt; }
+        .p10-conduct-list b { color: #004D40; }
+        .p10-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid #A5D6A7; }
+        .p10-authorization { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12pt; }
+        .p10-auth-signature { text-align: center; color: #2F4F4F;}
+        .p10-auth-signature b { color: #333; }
+        .p10-auth-signature .line { border-bottom: 1px solid #00695C; width: 250px; margin: 15px 0 5px 0; }
+        .p10-footer .p10-invalid-note { text-align: center; font-style: italic; font-size: 10pt; margin: 10px 0; color: #555; }
+        .p10-footer h3 { font-family: 'Montserrat', sans-serif; font-size: 13pt; margin-top: 8px; color: #00695C; font-weight: 600;}
+        .p10-footer p { font-size: 10pt; margin: 5px 0 0 0; color: #333;}
+        .p10-footer b { color: #00695C; }
+        
+        /* --- Premium Preview 11 Styling (ADJUSTED FOR SINGLE PAGE PRINT) --- */
+        #premium-preview-11-container {
+            background-color: #f3e5f5; /* Light Purple */
+            padding: 6mm; /* Reduced padding */
+            font-family: 'Nunito Sans', sans-serif;
+            color: #333;
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+        .p11-main-frame {
+            background-color: #fffaf0; /* Floral White */
+            border: 2px solid #4A148C; /* Deep Purple */
+            flex-grow: 1;
+            padding: 2mm;
+            display: flex;
+        }
+        .p11-inner-frame {
+            border: 5px solid #D4AF37; /* Gold */
+            width: 100%;
+            padding: 6mm; /* Reduced padding */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cpath fill='%234A148C' fill-opacity='0.04' d='M26 0L20 12h12L26 0zm13 13L33 25h12l-6-12zM13 13L7 25h12l-6-12zM0 26l12 6v-12L0 26zm52 0l-12 6v-12l12 6zM26 52l6-12H20l6 12zm13-13l6-12H33l6 12zM13 39l-6-12h12l6-12z'/%3E%3C/svg%3E");
+        }
+        .p11-body-content { flex-grow: 1; display: flex; flex-direction: column; }
+        .p11-header { text-align: center; margin-bottom: 6px; border-bottom: 3px double #D4AF37; padding-bottom: 6px; }
+        .p11-header .p11-school-name-main {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36pt;
+            font-weight: 700;
+            color: #4A148C;
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: 1.5px;
+        }
+        .p11-header .p11-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20pt;
+            font-weight: 600;
+            color: #444;
+            margin: 4px 0 0 0;
+            letter-spacing: 2px;
+        }
+        .p11-header p { font-size: 11pt; margin-top: 5px; color: #555; }
+        .p11-meta { display: flex; justify-content: space-between; font-size: 11pt; margin-bottom: 6px; color: #333; background: #f3e5f5; padding: 3px 6px; border-radius: 4px; border: 1px solid #D4AF37;}
+        .p11-section { margin-bottom: 6px; }
+        .p11-section h3 { font-family: 'Cormorant Garamond', serif; font-size: 17pt; border-bottom: 1px solid #D4AF37; padding-bottom: 3px; margin-bottom: 6px; text-align: left; color: #4A148C; font-weight: 700;}
+        .p11-attestation p { font-size: 13.5pt; line-height: 1.5; text-align: justify; color: #333;}
+        .p11-attestation b { color: #4A148C; font-weight: 700; }
+        .p11-info-grid { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: 11.5pt; }
+        .p11-info-grid .info-item { display: grid; grid-template-columns: 290px 1fr; border-bottom: 1px dotted #ce93d8; padding: 2px 0; }
+        .p11-info-grid .label { font-weight: 600; color: #4A148C; }
+        .p11-info-grid .value { font-family: 'Nunito Sans', sans-serif; color: #333; font-weight: 700; }
+        .p11-conduct-list { list-style: none; padding-left: 0; margin-top: 3mm; color: #333;}
+        .p11-conduct-list li { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23D4AF37" class="bi bi-check-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>') no-repeat left center; padding-left: 28px; margin-bottom: 4px; font-size: 11.5pt; }
+        .p11-conduct-list b { color: #4A148C; }
+        .p11-footer { margin-top: auto; padding-top: 6px; border-top: 3px double #D4AF37; }
+        .p11-authorization { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11pt; }
+        .p11-auth-signature { text-align: center; color: #4A148C;}
+        .p11-auth-signature b { color: #333; }
+        .p11-auth-signature .line { border-bottom: 1px solid #4A148C; width: 250px; margin: 10px 0 4px 0; }
+        .p11-footer .p11-invalid-note { text-align: center; font-style: italic; font-size: 9.5pt; margin: 6px 0; color: #555; }
+        .p11-footer h3 { font-family: 'Cormorant Garamond', serif; font-size: 13pt; margin-top: 6px; color: #4A148C; font-weight: 700;}
+        .p11-footer p { font-size: 9.5pt; margin: 2px 0 0 0; color: #333;}
+        .p11-footer b { color: #4A148C; }
+        
+        /* --- Timer Popup Modal Styling --- */
+        #timer-popup-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1002; /* Higher z-index */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #timer-popup-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        #timer-popup-box {
+            background-color: #ffffff;
+            padding: 25px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            max-width: 290px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        #timer-popup-overlay.show #timer-popup-box {
+            transform: scale(1);
+        }
+        .timer-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 26px;
+            color: #aaa;
+            background: none;
+            border: none;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+        .timer-close-btn:hover {
+            color: #333;
+        }
+        #timer-popup-message {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 8px;
+        }
+        .popup-info {
+            font-size: 12.5px;
+            color: #666;
+            line-height: 1.5;
+            margin: 8px 0 10px;
+            min-height: 55px;
+        }
+        .popup-info-highlight {
+            font-weight: bold;
+            color: #28a745;
+        }
+        #typewriter-text::after {
+            content: '|';
+            display: inline-block;
+            vertical-align: text-bottom;
+            animation: blink 0.7s step-end infinite;
+        }
+        #typewriter-text.typing-done::after {
+            content: '';
+            animation: none;
+        }
+        @keyframes blink {
+            from, to { color: transparent; }
+            50% { color: #666; }
+        }
+        .timer-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 8px auto;
+        }
+        .timer-progress {
+            transform: rotate(-90deg);
+        }
+        .timer-progress-background {
+            fill: none;
+            stroke: #e6e6e6;
+            stroke-width: 7;
+        }
+        .timer-progress-bar {
+            fill: none;
+            stroke: #28a745;
+            stroke-width: 7;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        #download-view {
+            display: none;
+        }
+        .download-now-btn {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+        .download-now-btn:hover {
+            background-color: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- Alert Popup Styling (NEW) --- */
+        #alert-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1003; /* Higher than other popups */
+        }
+        #alert-popup-box {
+            background-color: #e8f5e9; /* Light green */
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-width: 400px;
+            border-left: 5px solid #4CAF50;
+        }
+        #alert-popup-message {
+            font-size: 18px;
+            color: #1b5e20;
+            margin: 0 0 15px;
+        }
+        #alert-ok-btn {
+            padding: 10px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        #alert-ok-btn:hover {
+            background-color: #45a049;
+        }
+
+
+        /* --- RESPONSIVE & PRINT STYLING --- */
+        @media (max-width: 1200px) {
+            #certificate-overlay-container {
+                align-items: initial;
+            }
+            .main-container { flex-direction: column; align-items: center; gap: 40px; }
+            #form-container { width: 100%; max-width: 700px; height: auto; overflow-y: visible; }
+            #preview-section { width: 100%; box-sizing: border-box; }
+            .certificate-preview { transform: scale(0.7); height: calc(420mm * 0.7); }
+        }
+        @media (max-width: 768px) {
+            #certificate-overlay-container {
+                padding: 10px;
+            }
+            #form-container { padding: 20px; }
+            .certificate-preview { transform: scale(0.5); height: calc(420mm * 0.5); }
+        }
+        @media (max-width: 576px) { .certificate-preview { transform: scale(0.35); height: calc(420mm * 0.35); } }
+        @media (max-width: 400px) { .certificate-preview { transform: scale(0.28); height: calc(420mm * 0.28); } }
+        
+        @media print {
+            @page {
+                size: A3;
+                margin: 0;
+            }
+            body, #certificate-overlay-container {
+                background: none;
+                padding: 0;
+                margin: 0;
+                display: block; /* Change display for printing */
+                overflow: visible;
+            }
+            /* Hide UI elements */
+            #form-container,
+            #preview-section h2,
+            .action-btn {
+                display: none !important;
+            }
+            .main-container, #preview-section {
+                display: block;
+                padding: 0;
+                margin: 0;
+            }
+            /* Hide all previews by default when printing */
+            .certificate-preview {
+                display: none !important;
+            }
+            /* Utility class to show the selected preview for printing */
+            .show-on-print {
+                display: flex !important;
+                flex-direction: column;
+                position: absolute;
+                top: 0;
+                left: 0;
+                box-shadow: none !important;
+                border: none !important;
+                width: 100%;
+                height: 100%;
+                transform: scale(1) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="certificate-overlay-container">
+        <div class="main-container">
+            <!-- ==== FORM CONTAINER ==== -->
+            <div id="form-container">
+                <h1>Certificate Details</h1>
+                <form id="certificateForm" onsubmit="return false;">
+                    <div class="form-section">
+                        <h3>School & Certificate Info</h3>
+                        <div class="form-group"><label for="schoolName">School Name</label><input type="text" id="schoolName" required></div>
+                        <div class="form-group"><label for="taluka">Taluka:</label><input type="text" id="taluka" required></div>
+                        <div class="form-group"><label for="district">District:</label><input type="text" id="district" required></div>
+                        <div class="form-group"><label for="semisCode">SEMIS Code</label><input type="text" id="semisCode" required></div>
+                        <div class="form-group"><label for="certNo">Certificate No</label><input type="text" id="certNo" required></div>
+                        <div class="form-group"><label for="issuePlace">Place of Issue</label><input type="text" id="issuePlace" required></div>
+                    </div>
+                    <div class="form-section"><h3>School Attestation</h3><div class="form-group"><label for="studentFullName">Student's Full Name</label><input type="text" id="studentFullName" required></div><div class="form-group"><label for="fatherName">Father's Name</label><input type="text" id="fatherName" required></div><div class="form-group"><label for="gender">Gender</label><select id="gender" required><option value="" disabled selected>-- Select Gender --</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div class="form-group"><label for="caste">Caste</label><input type="text" id="caste" required></div><div class="form-group"><label for="admissionDate">Admission Date</label><input type="date" id="admissionDate" required></div><div class="form-group"><label for="leavingDate">Date of school leaving</label><input type="date" id="leavingDate" required></div></div>
+                    <div class="form-section"><h3>Complete Student Information</h3><div class="form-group"><label>1. Full Name (Block Letters):</label><input type="text" id="studentFullNameBlock" readonly></div><div class="form-group"><label>2. Father's Name:</label><input type="text" id="fatherNameOccupation" required></div><div class="form-group"><label>3. Date of Birth:</label><input type="date" id="dob" required></div><div class="form-group"><label>Date of Birth in words:</label><input type="text" id="dobInWords" readonly></div><div class="form-group"><label>4. Birth Registration No. (B-Form):</label><input type="text" id="birthRegNo" required></div><div class="form-group"><label>5. Religion:</label><div class="checkbox-group"><input type="checkbox" id="useReligionList"><label for="useReligionList">Select from a list</label></div><input type="text" id="religion" required><select id="religionSelect" style="display: none;"><option value="" disabled selected>-- Select a Religion --</option><option value="Islam">Islam</option><option value="Hinduism">Hinduism</option><option value="Christianity">Christianity</option><option value="Sikhism">Sikhism</option><option value="Buddhism">Buddhism</option><option value="Jainism">Jainism</option><option value="Ahmadiyya">Ahmadiyya</option><option value="Zoroastrianism (Parsi)">Zoroastrianism (Parsi)</option><option value="Judaism">Judaism</option><option value="Baháʼí Faith">Baháʼí Faith</option><option value="Kalash">Kalash</option><option value="Atheist/Agnostic">Atheist/Agnostic</option><option value="Other">Other</option></select></div><div class="form-group"><label>6. Address:</label><input type="text" id="currentAddress" required></div></div>
+                    <div class="form-section"><h3>Detailed Academic Record</h3><div class="form-group"><label>1. Last school attend:</label><div class="checkbox-group"><input type="checkbox" id="useLastClassDate"><label for="useLastClassDate">Enter by date instead of name</label></div><input type="text" id="lastClassText" required><input type="date" id="lastClassDate" style="display: none;"></div><div class="form-group"><label>2. Class in which studying/Pass</label><div class="checkbox-group"><input type="checkbox" id="useClassList"><label for="useClassList">Select from a list</label></div><input type="text" id="classStudyingText" required><select id="classStudyingSelect" style="display: none;"><option value="" disabled selected>-- Select a Class --</option><option value="1st">1st</option><option value="2nd">2nd</option><option value="3rd">3rd</option><option value="4th">4th</option><option value="5th">5th</option><option value="6th">6th</option><option value="7th">7th</option><option value="8th">8th</option><option value="9th">9th</option><option value="10th">10th</option></select></div><div class="form-group"><label>3. Academic Session:</label><input type="text" id="academicSession" placeholder="e.g. 2023 to 2024" required></div><div class="form-group"><label>4. G.R No.:</label><input type="text" id="registrationNo"></div><div class="form-group"><label>5. Examination Year:</label><input type="text" id="examYear"></div><div class="form-group"><label>6. Remarks:</label><div class="radio-group"><input type="radio" id="resultPass" name="annualResult" value="Pass" required><label for="resultPass">Pass</label><input type="radio" id="resultFail" name="annualResult" value="Fail"><label for="resultFail">Fail</label></div></div></div>
+                    <div class="form-section"><h3>Reason for Leaving</h3><div class="form-group"><label for="reasonForLeavingSelect">Reason:</label><select id="reasonForLeavingSelect" required><option value="" disabled selected>-- Select a reason --</option><option value="Passed">Passed</option><option value="Transferred">Transferred</option><option value="Promoted">Promoted</option><option value="Relocation">Relocation</option><option value="Completed Schooling">Completed Schooling</option></select></div><div class="form-group" id="newSchoolNameGroup" style="display: none;"><label for="newSchoolName">Name of New School:</label><input type="text" id="newSchoolName"></div></div>
+                    <div class="form-section"><h3>Authorization</h3><div class="form-group"><label>Principal's/H.M Name:</label><input type="text" id="principalName" required></div><div class="form-group"><label>Class Teacher's Name:</label><input type="text" id="classTeacherName" required></div><div class="form-group"><label>School Contact (for Verification):</label><input type="text" id="schoolContact" placeholder="Phone/Email" required></div></div>
+                    
+                    <button type="button" class="action-btn" id="premium-preview-2-btn">Generate Certificate Templete 1</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-2-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-4-btn">Generate Certificate Templete 2</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-4-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-5-btn">Generate Certificate Templete 3</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-5-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-6-btn">Generate Certificate Templete 4</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-6-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-8-btn">Generate Certificate Templete 5</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-8-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-10-btn">Generate Certificate Templete 6</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-10-container">Print Certificate</button>
+
+                    <button type="button" class="action-btn" id="premium-preview-11-btn">Generate Certificate Templete 7</button>
+                    <button type="button" class="action-btn download-btn" data-target="premium-preview-11-container">Print Certificate</button>
+                </form>
+            </div>
+
+            <!-- ==== PREVIEW SECTION ==== -->
+            <div id="preview-section">
+                <h2>Live Preview</h2>
+                
+                <div id="premium-preview-2-container" class="certificate-preview"></div>
+                <div id="premium-preview-4-container" class="certificate-preview"></div>
+                <div id="premium-preview-5-container" class="certificate-preview"></div>
+                <div id="premium-preview-6-container" class="certificate-preview"></div>
+                <div id="premium-preview-8-container" class="certificate-preview"></div>
+                <div id="premium-preview-10-container" class="certificate-preview"></div>
+                <div id="premium-preview-11-container" class="certificate-preview"></div>
+
+            </div>
+        </div>
+
+        <!-- ==== TIMER POPUP MODAL ==== -->
+        <div id="timer-popup-overlay">
+            <div id="timer-popup-box">
+                <button class="timer-close-btn" id="timerCloseBtn">&times;</button>
+                <div id="generating-view">
+                    <h2 id="timer-popup-message">Your certificate is generating...</h2>
+                    <div class="timer-container">
+                        <svg class="timer-progress" width="80" height="80">
+                            <circle class="timer-progress-background" cx="40" cy="40" r="36"></circle>
+                            <circle class="timer-progress-bar" id="progress-bar" cx="40" cy="40" r="36"></circle>
+                        </svg>
+                        <span id="timer" class="timer-text">15</span>
+                    </div>
+                    <p class="popup-info">
+                        <span class="popup-info-highlight">Please note: </span><span id="typewriter-text"></span>
+                    </p>
+                </div>
+                <div id="download-view">
+                    <h2 id="timer-popup-message">Certificate is Ready!</h2>
+                    <p class="popup-info">Click the button below to download your certificate.</p>
+                    <button id="finalDownloadBtn" class="download-now-btn">Download Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==== ALERT POPUP MODAL (NEW) ==== -->
+        <div id="alert-popup-overlay">
+            <div id="alert-popup-box">
+                <p id="alert-popup-message">Please generate the preview first before downloading this PDF.</p>
+                <button id="alert-ok-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- Form and Button Elements ---
+        const form = document.getElementById('certificateForm');
+        const allInputs = form.querySelectorAll('input, select');
+        
+        // --- Specific Form Inputs ---
+        const reasonSelect = document.getElementById('reasonForLeavingSelect');
+        const newSchoolNameGroup = document.getElementById('newSchoolNameGroup');
+        const newSchoolNameInput = document.getElementById('newSchoolName');
+        const studentFullNameInput = document.getElementById('studentFullName');
+        const studentFullNameBlockInput = document.getElementById('studentFullNameBlock');
+        const dobInput = document.getElementById('dob');
+        const dobInWordsInput = document.getElementById('dobInWords');
+        const districtInput = document.getElementById('district');
+        const issuePlaceInput = document.getElementById('issuePlace');
+        const fatherNameInput = document.getElementById('fatherName');
+        const fatherNameOccupationInput = document.getElementById('fatherNameOccupation');
+
+        // --- New dynamic fields ---
+        const useLastClassDate = document.getElementById('useLastClassDate');
+        const lastClassTextInput = document.getElementById('lastClassText');
+        const lastClassDateInput = document.getElementById('lastClassDate');
+        
+        const useReligionListCheckbox = document.getElementById('useReligionList');
+        const religionTextInput = document.getElementById('religion');
+        const religionSelect = document.getElementById('religionSelect');
+        
+        const useClassListCheckbox = document.getElementById('useClassList');
+        const classStudyingTextInput = document.getElementById('classStudyingText');
+        const classStudyingSelect = document.getElementById('classStudyingSelect');
+
+        // --- Preview Containers ---
+        const premiumPreviewContainer2 = document.getElementById('premium-preview-2-container');
+        const premiumPreviewContainer4 = document.getElementById('premium-preview-4-container');
+        const premiumPreviewContainer5 = document.getElementById('premium-preview-5-container');
+        const premiumPreviewContainer6 = document.getElementById('premium-preview-6-container');
+        const premiumPreviewContainer8 = document.getElementById('premium-preview-8-container');
+        const premiumPreviewContainer10 = document.getElementById('premium-preview-10-container');
+        const premiumPreviewContainer11 = document.getElementById('premium-preview-11-container');
+
+        // --- Timer Popup Elements ---
+        const timerPopupOverlay = document.getElementById('timer-popup-overlay');
+        const timerCloseBtn = document.getElementById('timerCloseBtn');
+        const timerDisplay = document.getElementById('timer');
+        const generatingView = document.getElementById('generating-view');
+        const downloadView = document.getElementById('download-view');
+
+        const progressBar = document.getElementById('progress-bar');
+        const radius = progressBar.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        progressBar.style.strokeDasharray = `${circumference} ${circumference}`;
+
+        const typewriterElement = document.getElementById('typewriter-text');
+        const textToType = "Certificate downloads are only available on laptops or computers and are not supported on mobile devices. If you are downloading a certificate on mobile, you must use the Firefox browser.";
+
+        // --- Alert Popup Elements (NEW) ---
+        const alertPopupOverlay = document.getElementById('alert-popup-overlay');
+        const alertOkBtn = document.getElementById('alert-ok-btn');
+        const allDownloadBtns = document.querySelectorAll('.download-btn');
+
+        let timerInterval;
+        let typewriterInterval;
+
+        // --- Restore preview container innerHTML on load ---
+        premiumPreviewContainer2.innerHTML = `<div class="p2-main-frame"><div class="p2-inner-frame"><div class="p2-body-content"><div class="p2-header"><div id="p2-schoolName-main" class="p2-school-name-main"></div><h1 id="p2-title">SCHOOL LEAVING CERTIFICATE</h1><p id="p2-subtitle"></p></div><div class="p2-meta-info"><span>Certificate No: <b id="p2-certNo"></b></span><span>Date of Issue: <b id="p2-issueDate"></b></span><span>Place of Issue: <b id="p2-issuePlace"></b></span></div><div class="p2-section p2-attestation"><h3 class="p2-section-title">SCHOOL ATTESTATION</h3><p id="p2-attestation-paragraph">This is to certify that <b id="p2-studentFullName"></b>, <span id="p2-son-daughter">son/daughter</span> of <b id="p2-fatherName"></b>, caste <b id="p2-caste"></b>, was a regular student of <b id="p2-schoolName-2"></b> from <b id="p2-admissionDate"></b> to <b id="p2-leavingDate"></b>. During this period, the student consistently followed school rules and maintained good record. <span id="p2-reasonStatement"></span></p></div><div class="p2-section"><h3 class="p2-section-title">COMPLETE STUDENT INFORMATION</h3><div class="p2-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p2-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p2-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p2-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p2-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p2-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p2-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p2-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p2-currentAddress"></span></div></div></div><div class="p2-section"><h3 class="p2-section-title">DETAILED ACADEMIC RECORD</h3><div class="p2-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p2-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p2-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p2-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p2-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p2-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p2-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p2-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p2-annualResult"></span></div></div></div><div class="p2-section"><h3 class="p2-section-title">CONDUCT & CHARACTER</h3><ul class="p2-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p2-footer"><div class="p2-authorization"><div class="p2-auth-signature"><div class="line"></div><b><span id="p2-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p2-auth-signature"><div class="line"></div><b><span id="p2-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p2-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p2-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer4.innerHTML = `<div class="p4-main-frame"><div class="p4-inner-frame"><div class="p4-body-content"><div class="p4-header"><div id="p4-schoolName-main" class="p4-school-name-main"></div><h1 id="p4-title">SCHOOL LEAVING CERTIFICATE</h1><p id="p4-subtitle"></p></div><div class="p4-meta"><span>Certificate No: <b id="p4-certNo"></b></span><span>Date of Issue: <b id="p4-issueDate"></b></span><span>Place of Issue: <b id="p4-issuePlace"></b></span></div><div class="p4-section p4-attestation"><h3>SCHOOL ATTESTATION</h3><p id="p4-attestation-paragraph">This is to certify that <b id="p4-studentFullName"></b>, <span id="p4-son-daughter">son/daughter</span> of <b id="p4-fatherName"></b>, caste <b id="p4-caste"></b>, was a regular student of <b id="p4-schoolName-2"></b> from <b id="p4-admissionDate"></b> to <b id="p4-leavingDate"></b>. During this period, the student consistently followed school rules and maintained good record. <span id="p4-reasonStatement"></span></p></div><div class="p4-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p4-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p4-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p4-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p4-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p4-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p4-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p4-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p4-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p4-currentAddress"></span></div></div></div><div class="p4-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p4-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p4-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p4-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p4-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p4-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p4-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p4-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p4-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p4-annualResult"></span></div></div></div><div class="p4-section"><h3>CONDUCT & CHARACTER</h3><ul class="p4-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p4-footer"><div class="p4-authorization"><div class="p4-auth-signature"><div class="line"></div><b><span id="p4-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p4-auth-signature"><div class="line"></div><b><span id="p4-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p4-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p4-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer5.innerHTML = `<div class="p5-main-frame"><div class="p5-inner-frame"><div class="p5-body-content"><div class="p5-header"><h1 id="p5-schoolName-header" class="p5-school-name-main"></h1><p id="p5-title" class="p5-title">SCHOOL LEAVING CERTIFICATE</p><p id="p5-subtitle"></p></div><div class="p5-meta"><span>Certificate No: <b id="p5-certNo"></b></span><span>Date of Issue: <b id="p5-issueDate"></b></span><span>Place of Issue: <b id="p5-issuePlace"></b></span></div><div class="p5-section p5-attestation"><h3>SCHOOL ATTESTATION</h3><p>This is to certify that <b id="p5-studentFullName"></b>, <span id="p5-son-daughter"></span> of <b id="p5-fatherName"></b>, caste <b id="p5-caste"></b>, was a regular student of <b id="p5-schoolName"></b> from <b id="p5-admissionDate"></b> to <b id="p5-leavingDate"></b>. During this period, the student consistently followed school rules and maintained a good record. <span id="p5-reasonStatement"></span></p></div><div class="p5-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p5-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p5-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p5-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p5-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p5-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p5-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p5-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p5-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p5-currentAddress"></span></div></div></div><div class="p5-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p5-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p5-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p5-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p5-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p5-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p5-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p5-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p5-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p5-annualResult"></span></div></div></div><div class="p5-section"><h3>CONDUCT & CHARACTER</h3><ul class="p5-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p5-footer"><div class="p5-authorization"><div class="p5-auth-signature"><div class="line"></div><b><span id="p5-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p5-auth-signature"><div class="line"></div><b><span id="p5-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p5-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p5-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer6.innerHTML = `<div class="p6-main-frame"><div class="p6-inner-frame"><div class="p6-body-content"><div class="p6-header"><div id="p6-schoolName-main" class="p6-school-name-main"></div><h1 id="p6-title">SCHOOL LEAVING CERTIFICATE</h1><p id="p6-subtitle"></p></div><div class="p6-meta"><span>Certificate No: <b id="p6-certNo"></b></span><span>Date of Issue: <b id="p6-issueDate"></b></span><span>Place of Issue: <b id="p6-issuePlace"></b></span></div><div class="p6-section p6-attestation"><h3>SCHOOL ATTESTATION</h3><p id="p6-attestation-paragraph">This is to certify that <b id="p6-studentFullName"></b>, <span id="p6-son-daughter">son/daughter</span> of <b id="p6-fatherName"></b>, caste <b id="p6-caste"></b>, was a regular student of <b id="p6-schoolName-2"></b> from <b id="p6-admissionDate"></b> to <b id="p6-leavingDate"></b>. During this period, the student consistently followed school rules and maintained good record. <span id="p6-reasonStatement"></span></p></div><div class="p6-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p6-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p6-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p6-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p6-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p6-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p6-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p6-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p6-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p6-currentAddress"></span></div></div></div><div class="p6-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p6-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p6-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p6-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p6-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p6-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p6-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p6-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p6-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p6-annualResult"></span></div></div></div><div class="p6-section"><h3>CONDUCT & CHARACTER</h3><ul class="p6-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p6-footer"><div class="p6-authorization"><div class="p6-auth-signature"><div class="line"></div><b><span id="p6-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p6-auth-signature"><div class="line"></div><b><span id="p6-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p6-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer8.innerHTML = `<div class="p8-main-frame"><div class="p8-inner-frame"><div class="p8-body-content"><div class="p8-header"><h1 id="p8-schoolName-header" class="p8-school-name-main"></h1><p id="p8-title" class="p8-title">SCHOOL LEAVING CERTIFICATE</p><p id="p8-subtitle"></p></div><div class="p8-meta"><span>Certificate No: <b id="p8-certNo"></b></span><span>Date of Issue: <b id="p8-issueDate"></b></span><span>Place of Issue: <b id="p8-issuePlace"></b></span></div><div class="p8-section p8-attestation"><h3>SCHOOL ATTESTATION</h3><p>This is to certify that <b id="p8-studentFullName"></b>, <span id="p8-son-daughter"></span> of <b id="p8-fatherName"></b>, caste <b id="p8-caste"></b>, was a regular student of <b id="p8-schoolName"></b> from <b id="p8-admissionDate"></b> to <b id="p8-leavingDate"></b>. During this period, the student consistently followed school rules and maintained a good record. <span id="p8-reasonStatement"></span></p></div><div class="p8-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p8-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p8-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p8-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p8-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p8-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p8-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p8-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p8-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p8-currentAddress"></span></div></div></div><div class="p8-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p8-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p8-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p8-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p8-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p8-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p8-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p8-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p8-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p8-annualResult"></span></div></div></div><div class="p8-section"><h3>CONDUCT & CHARACTER</h3><ul class="p8-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p8-footer"><div class="p8-authorization"><div class="p8-auth-signature"><div class="line"></div><b><span id="p8-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p8-auth-signature"><div class="line"></div><b><span id="p8-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p8-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p8-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer10.innerHTML = `<div class="p10-main-frame"><div class="p10-inner-frame"><div class="p10-body-content"><div class="p10-header"><h1 id="p10-schoolName-main" class="p10-school-name-main"></h1><p id="p10-title" class="p10-title">SCHOOL LEAVING CERTIFICATE</p><p id="p10-subtitle"></p></div><div class="p10-meta"><span>Certificate No: <b id="p10-certNo"></b></span><span>Date of Issue: <b id="p10-issueDate"></b></span><span>Place of Issue: <b id="p10-issuePlace"></b></span></div><div class="p10-section p10-attestation"><h3>SCHOOL ATTESTATION</h3><p>This is to certify that <b id="p10-studentFullName"></b>, <span id="p10-son-daughter"></span> of <b id="p10-fatherName"></b>, caste <b id="p10-caste"></b>, was a regular student of <b id="p10-schoolName-2"></b> from <b id="p10-admissionDate"></b> to <b id="p10-leavingDate"></b>. During this period, the student consistently followed school rules and maintained a good record. <span id="p10-reasonStatement"></span></p></div><div class="p10-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p10-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p10-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p10-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p10-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p10-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p10-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p10-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p10-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p10-currentAddress"></span></div></div></div><div class="p10-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p10-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p10-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p10-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p10-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p10-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p10-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p10-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p10-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p10-annualResult"></span></div></div></div><div class="p10-section"><h3>CONDUCT & CHARACTER</h3><ul class="p10-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p10-footer"><div class="p10-authorization"><div class="p10-auth-signature"><div class="line"></div><b><span id="p10-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p10-auth-signature"><div class="line"></div><b><span id="p10-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p10-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p10-schoolContact"></b>.</p></div></div></div>`;
+        premiumPreviewContainer11.innerHTML = `<div class="p11-main-frame"><div class="p11-inner-frame"><div class="p11-body-content"><div class="p11-header"><h1 id="p11-schoolName-main" class="p11-school-name-main"></h1><p id="p11-title" class="p11-title">SCHOOL LEAVING CERTIFICATE</p><p id="p11-subtitle"></p></div><div class="p11-meta"><span>Certificate No: <b id="p11-certNo"></b></span><span>Date of Issue: <b id="p11-issueDate"></b></span><span>Place of Issue: <b id="p11-issuePlace"></b></span></div><div class="p11-section p11-attestation"><h3>SCHOOL ATTESTATION</h3><p>This is to certify that <b id="p11-studentFullName"></b>, <span id="p11-son-daughter"></span> of <b id="p11-fatherName"></b>, caste <b id="p11-caste"></b>, was a regular student of <b id="p11-schoolName-2"></b> from <b id="p11-admissionDate"></b> to <b id="p11-leavingDate"></b>. During this period, the student consistently followed school rules and maintained a good record. <span id="p11-reasonStatement"></span></p></div><div class="p11-section"><h3>COMPLETE STUDENT INFORMATION</h3><div class="p11-info-grid"><div class="info-item"><span class="label">1. Full Name (in Block Letters):</span><span class="value" id="p11-studentFullNameBlock"></span></div><div class="info-item"><span class="label">2. Father's Name:</span><span class="value" id="p11-fatherNameOccupation"></span></div><div class="info-item"><span class="label">3. Caste:</span><span class="value" id="p11-caste-info"></span></div><div class="info-item"><span class="label">4. Date of Birth:</span><span class="value" id="p11-dob"></span></div><div class="info-item"><span class="label">Date of Birth in words:</span><span class="value" id="p11-dobInWords"></span></div><div class="info-item"><span class="label">5. Birth Registration No. (B-Form):</span><span class="value" id="p11-birthRegNo"></span></div><div class="info-item"><span class="label">6. Religion:</span><span class="value" id="p11-religion"></span></div><div class="info-item"><span class="label">7. Address:</span><span class="value" id="p11-currentAddress"></span></div></div></div><div class="p11-section"><h3>DETAILED ACADEMIC RECORD</h3><div class="p11-info-grid"><div class="info-item"><span class="label">1. General Registration No. :</span><span class="value" id="p11-registrationNo"></span></div><div class="info-item"><span class="label">2. Class in which studying/Pass:</span><span class="value" id="p11-classStudying"></span></div><div class="info-item"><span class="label">3. Academic Session:</span><span class="value" id="p11-academicSession"></span></div><div class="info-item"><span class="label">4. Admission Date:</span><span class="value" id="p11-admissionDate-2"></span></div><div class="info-item"><span class="label">5. Date of school leaving:</span><span class="value" id="p11-leavingDate-2"></span></div><div class="info-item"><span class="label">6. Last school attend:</span><span class="value" id="p11-lastClass"></span></div><div class="info-item"><span class="label">7. Examination Year:</span><span class="value" id="p11-examYear"></span></div><div class="info-item"><span class="label">8. Remarks:</span><span class="value" id="p11-annualResult"></span></div></div></div><div class="p11-section"><h3>CONDUCT & CHARACTER</h3><ul class="p11-conduct-list"><li>The student maintained <b>good discipline and regular attendance</b></li><li>Showed <b>respect to teachers</b> and <b>cooperation with classmates</b></li><li>No disciplinary cases were reported during the student's tenure</li><li>All school dues have been <b>cleared properly</b></li></ul></div></div><div class="p11-footer"><div class="p11-authorization"><div class="p11-auth-signature"><div class="line"></div><b><span id="p11-classTeacherName"></span></b><br>Class Teacher's Signature</div><div class="p11-auth-signature"><div class="line"></div><b><span id="p11-principalName"></span></b><br>H.M / Principal's Signature<br>(School Stamp & Seal)</div></div><p class="p11-invalid-note">(This certificate is invalid without official stamp and principal's signature)</p><h3>IMPORTANT NOTES:</h3><p>1. This is original document issued by school administration.</p><p>2. For official use only - Not transferable.</p><p>3. Any alteration will make this certificate invalid.</p><p>4. Verification can be confirmed by contacting school office at <b id="p11-schoolContact"></b>.</p></div></div></div>`;
+
+        const formatDate = (dateString) => {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            const userTimezoneOffset = date.getTimezoneOffset() * 60000;
+            const correctedDate = new Date(date.getTime() + userTimezoneOffset);
+            return correctedDate.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        };
+
+        const dateToWords = (dateString) => {
+            if (!dateString) return 'Not Provided';
+            const date = new Date(dateString);
+            const userTimezoneOffset = date.getTimezoneOffset() * 60000;
+            const correctedDate = new Date(date.getTime() + userTimezoneOffset);
+            const day = correctedDate.getDate();
+            const month = correctedDate.getMonth();
+            const year = correctedDate.getFullYear();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const toWords = (num) => {
+                const single = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+                const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+                if (num < 20) return single[num];
+                if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? " " + single[num % 10] : "");
+                if (num < 1000) return single[Math.floor(num / 100)] + " Hundred" + (num % 100 !== 0 ? " and " + toWords(num % 100) : "");
+                let words = "";
+                if (num >= 1000) {
+                    words += toWords(Math.floor(num / 1000)) + " Thousand ";
+                    num %= 1000;
+                }
+                if (num > 0) { words += toWords(num); }
+                return words.trim();
+            };
+            return `${toWords(day)} ${months[month]} ${toWords(year)}`;
+        };
+        
+        const updatePreviews = () => {
+            studentFullNameBlockInput.value = studentFullNameInput.value.toUpperCase();
+            dobInWordsInput.value = dateToWords(dobInput.value);
+            const values = {};
+            
+            // Collect values from standard inputs
+            form.querySelectorAll('input[type="text"], input[type="date"], input[type="tel"], select').forEach(input => {
+                if (input.id) values[input.id] = input.value || 'N/A';
+            });
+            
+            // Handle special cases
+            values.annualResult = document.querySelector('input[name="annualResult"]:checked')?.value || 'N/A';
+
+            if (useLastClassDate.checked) {
+                 values.lastClass = formatDate(lastClassDateInput.value);
+            } else {
+                 values.lastClass = lastClassTextInput.value || 'N/A';
+            }
+            
+            if (useReligionListCheckbox.checked) {
+                values.religion = religionSelect.value || 'N/A';
+            } else {
+                values.religion = religionTextInput.value || 'N/A';
+            }
+
+            if (useClassListCheckbox.checked) {
+                values.classStudying = classStudyingSelect.value || 'N/A';
+            } else {
+                values.classStudying = classStudyingTextInput.value || 'N/A';
+            }
+            
+            values.dobInWords = dobInWordsInput.value;
+
+            // Update subtitles
+            const subtitleText = `(Official Document of: ${values.schoolName} <b>Taluka:</b> ${values.taluka}, <b>District:</b> ${values.district} <b>SEMIS Code:</b> ${values.semisCode})`;
+            ['p2', 'p4', 'p5', 'p6', 'p8', 'p10', 'p11'].forEach(p => {
+                 const el = document.getElementById(`${p}-subtitle`);
+                 if(el) el.innerHTML = subtitleText;
+            });
+
+            // Update main school name headers
+            document.getElementById('p2-schoolName-main').textContent = values.schoolName;
+            document.getElementById('p4-schoolName-main').textContent = values.schoolName;
+            document.getElementById('p5-schoolName-header').textContent = values.schoolName;
+            document.getElementById('p6-schoolName-main').textContent = values.schoolName;
+            document.getElementById('p8-schoolName-header').textContent = values.schoolName;
+            document.getElementById('p10-schoolName-main').textContent = values.schoolName;
+            document.getElementById('p11-schoolName-main').textContent = values.schoolName;
+
+            populatePreview('p2', values);
+            populatePreview('p4', values);
+            populatePreview('p5', values);
+            populatePreview('p6', values);
+            populatePreview('p8', values);
+            populatePreview('p10', values);
+            populatePreview('p11', values);
+            updateDynamicText(values);
+
+            // MODIFIED: Update certificate titles based on reason for leaving
+            const reasonForLeaving = values.reasonForLeavingSelect;
+            const transferTitleText = "Certificate of Transfer";
+            const leavingTitleText = "SCHOOL LEAVING CERTIFICATE";
+
+            document.getElementById('p2-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p4-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p5-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p6-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p8-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p10-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            document.getElementById('p11-title').textContent = (reasonForLeaving === 'Transferred') ? transferTitleText : leavingTitleText;
+            
+            saveData();
+        };
+        
+        const populatePreview = (prefix, values) => {
+            const issueDate = formatDate(new Date());
+            const mapping = {
+                'certNo': `<b>${values.certNo}</b>`, 'issueDate': `<b>${issueDate}</b>`, 'issuePlace': `<b>${values.issuePlace}</b>`,
+                'studentFullName': `<b>${values.studentFullName}</b>`, 'fatherName': `<b>${values.fatherName}</b>`, 'caste': `<b>${values.caste}</b>`,
+                'schoolName-2': `<b>${values.schoolName}</b>`, 'admissionDate': `<b>${formatDate(values.admissionDate)}</b>`, 'leavingDate': `<b>${formatDate(values.leavingDate)}</b>`,
+                'studentFullNameBlock': values.studentFullNameBlock, 'fatherNameOccupation': values.fatherNameOccupation, 'caste-info': values.caste,
+                'dob': formatDate(values.dob), 'dobInWords': values.dobInWords, 'birthRegNo': values.birthRegNo, 'religion': values.religion,
+                'currentAddress': values.currentAddress, 'lastClass': values.lastClass, 'academicSession': values.academicSession,
+                'admissionDate-2': formatDate(values.admissionDate), 'leavingDate-2': formatDate(values.leavingDate), 'registrationNo': values.registrationNo,
+                'examYear': values.examYear, 'annualResult': values.annualResult, 'classTeacherName': values.classTeacherName,
+                'principalName': values.principalName, 'schoolContact': `<b>${values.schoolContact}</b>`,
+                'classStudying': values.classStudying
+            };
+
+            if (prefix === 'p5' || prefix === 'p8') {
+                 mapping['schoolName'] = `<b>${values.schoolName}</b>`;
+            }
+
+            for(const key in mapping) {
+                const el = document.getElementById(`${prefix}-${key}`);
+                if(el) {
+                    if (mapping[key] && (typeof mapping[key] === 'string' && mapping[key].includes('<b'))) {
+                         el.innerHTML = mapping[key];
+                    } else {
+                         el.textContent = mapping[key];
+                    }
+                }
+            }
+        }
+
+        const updateDynamicText = (values) => {
+            const gender = document.getElementById('gender').value;
+            const reasonValue = reasonSelect.value;
+            const newSchoolValue = newSchoolNameInput.value;
+            const leavingDate = document.getElementById('leavingDate').value;
+            const leavingYear = leavingDate ? new Date(leavingDate).getFullYear() : '[Year]';
+            const annualResultValue = values.annualResult;
+
+            let he_she = gender === 'Male' ? 'he' : 'she';
+            let his_her = gender === 'Male' ? 'his' : 'her';
+            let son_daughter = gender === 'Male' ? 'son' : 'daughter';
+            
+            let reasonPhrase = '';
+            switch(reasonValue) {
+                case 'Passed':
+                    if (annualResultValue === 'Fail') {
+                        reasonPhrase = `${he_she} did not pass the final examination in the year <b>${leavingYear}</b>.`;
+                    } else {
+                        reasonPhrase = `${he_she} has successfully passed ${his_her} studies from <b>${values.schoolName || 'this school'}</b> in the year <b>${leavingYear}</b>.`;
+                    }
+                    break;
+                case 'Transferred':
+                    reasonPhrase = `${he_she} has been transferred to <b>${newSchoolValue || '[New School Name]'}</b>.`;
+                    break;
+                case 'Promoted':
+                    if (annualResultValue === 'Fail') {
+                        reasonPhrase = `${he_she} has not been promoted to the next class.`;
+                    } else {
+                        reasonPhrase = `${he_she} has been promoted to the next class.`;
+                    }
+                    break;
+                case 'Relocation':
+                    reasonPhrase = `${he_she} is leaving due to family relocation.`;
+                    break;
+                case 'Completed Schooling':
+                     if (annualResultValue === 'Fail') {
+                        reasonPhrase = `${he_she} did not complete ${his_her} schooling in the year <b>${leavingYear}</b>.`;
+                    } else {
+                        reasonPhrase = `${he_she} has successfully completed ${his_her} schooling from <b>${values.schoolName || 'this school'}</b> in the year <b>${leavingYear}</b>.`;
+                    }
+                    break;
+                default:
+                    reasonPhrase = `${he_she} is leaving the school.`;
+            }
+
+
+            if (!gender) { he_she = 'he/she'; his_her = 'his/her'; son_daughter = 'son/daughter'; }
+
+            const capitalizedReason = reasonPhrase.charAt(0).toUpperCase() + reasonPhrase.slice(1);
+            
+            ['p2', 'p4', 'p5', 'p6', 'p8', 'p10', 'p11'].forEach(p => {
+                const sd_el = document.getElementById(`${p}-son-daughter`);
+                const rs_el = document.getElementById(`${p}-reasonStatement`);
+                if(sd_el) sd_el.textContent = son_daughter;
+                if(rs_el) rs_el.innerHTML = capitalizedReason;
+            });
+        };
+
+        const handleReasonChange = () => {
+            newSchoolNameGroup.style.display = (reasonSelect.value === 'Transferred') ? 'block' : 'none';
+            newSchoolNameInput.required = (reasonSelect.value === 'Transferred');
+            if (reasonSelect.value !== 'Transferred') { newSchoolNameInput.value = ''; }
+            updatePreviews();
+        };
+        
+        const handleLastClassSwitch = () => {
+            if (useLastClassDate.checked) {
+                lastClassTextInput.style.display = 'none';
+                lastClassDateInput.style.display = 'block';
+                lastClassTextInput.required = false;
+                lastClassDateInput.required = true;
+                lastClassTextInput.value = '';
+            } else {
+                lastClassTextInput.style.display = 'block';
+                lastClassDateInput.style.display = 'none';
+                lastClassTextInput.required = true;
+                lastClassDateInput.required = false;
+                lastClassDateInput.value = ''; 
+            }
+            updatePreviews();
+        };
+        
+        const handleReligionSwitch = () => {
+            if (useReligionListCheckbox.checked) {
+                religionTextInput.style.display = 'none';
+                religionSelect.style.display = 'block';
+                religionTextInput.required = false;
+                religionSelect.required = true;
+            } else {
+                religionTextInput.style.display = 'block';
+                religionSelect.style.display = 'none';
+                religionTextInput.required = true;
+                religionSelect.required = false;
+            }
+             updatePreviews();
+        };
+        
+        const handleClassSwitch = () => {
+            if (useClassListCheckbox.checked) {
+                classStudyingTextInput.style.display = 'none';
+                classStudyingSelect.style.display = 'block';
+                classStudyingTextInput.required = false;
+                classStudyingSelect.required = true;
+            } else {
+                classStudyingTextInput.style.display = 'block';
+                classStudyingSelect.style.display = 'none';
+                classStudyingTextInput.required = true;
+                classStudyingSelect.required = false;
+            }
+             updatePreviews();
+        };
+
+        const saveData = () => {
+            allInputs.forEach(input => {
+                if (input.type === 'radio') return;
+                 if (input.type === 'checkbox') {
+                     localStorage.setItem(`cert_${input.id}`, input.checked);
+                 } else {
+                    localStorage.setItem(`cert_${input.id}`, input.value);
+                 }
+            });
+            const selectedResult = document.querySelector('input[name="annualResult"]:checked');
+            localStorage.setItem('cert_annualResult', selectedResult ? selectedResult.value : '');
+        };
+
+        const loadData = () => {
+            allInputs.forEach(input => {
+                 if (input.type === 'radio') return;
+                 if (input.type === 'checkbox') {
+                    input.checked = (localStorage.getItem(`cert_${input.id}`) === 'true');
+                 } else {
+                    input.value = localStorage.getItem(`cert_${input.id}`) || '';
+                 }
+            });
+            const savedResult = localStorage.getItem('cert_annualResult');
+            if (savedResult) {
+                const radioToCheck = document.querySelector(`input[name="annualResult"][value="${savedResult}"]`);
+                if (radioToCheck) radioToCheck.checked = true;
+            }
+            
+            handleReasonChange();
+            handleLastClassSwitch();
+            handleReligionSwitch();
+            handleClassSwitch();
+        };
+
+        const setActivePreview = (activeContainer) => {
+            [premiumPreviewContainer2, premiumPreviewContainer4, premiumPreviewContainer5, premiumPreviewContainer6, premiumPreviewContainer8, premiumPreviewContainer10, premiumPreviewContainer11].forEach(c => {
+                c.style.display = 'none';
+            });
+            if (activeContainer) {
+                 activeContainer.style.display = 'flex';
+            }
+        };
+
+        function populateWithDemoData() {
+            const demoData = {
+                schoolName: "Global Public School",
+                taluka: "Central Taluka",
+                district: "Metro City",
+                semisCode: "98765",
+                certNo: "SLC-2025-123",
+                issuePlace: "Metro City",
+                studentFullName: "Jane Doe",
+                fatherName: "John Doe",
+                gender: "Female",
+                caste: "Open",
+                admissionDate: "2015-04-10",
+                leavingDate: "2025-03-15",
+                fatherNameOccupation: "Engineer",
+                dob: "2009-08-20",
+                birthRegNo: "B-FORM-54321",
+                religion: "Christianity",
+                currentAddress: "123 Main Street, Metro City",
+                lastClassText: "9th Grade",
+                classStudyingText: "10th Grade",
+                academicSession: "2024 to 2025",
+                registrationNo: "GR-9012",
+                examYear: "2025",
+                principalName: "Mr. Alan Smith",
+                classTeacherName: "Mrs. Carol White",
+                schoolContact: "principal@globalps.edu"
+            };
+
+            for (const id in demoData) {
+                const element = document.getElementById(id);
+                if (element) element.value = demoData[id];
+            }
+            document.getElementById('resultPass').checked = true;
+            document.getElementById('reasonForLeavingSelect').value = "Promoted";
+        }
+
+        // --- Alert Popup Functions (NEW) ---
+        const showAlert = () => {
+            alertPopupOverlay.style.display = 'flex';
+        };
+        const hideAlert = () => {
+            alertPopupOverlay.style.display = 'none';
+        };
+
+        // --- Timer Popup Functions ---
+        const startTypewriter = () => {
+            let charIndex = 0;
+            typewriterElement.textContent = '';
+            typewriterElement.classList.remove('typing-done');
+            clearInterval(typewriterInterval);
+
+            typewriterInterval = setInterval(() => {
+                if (charIndex < textToType.length) {
+                    typewriterElement.textContent += textToType.charAt(charIndex);
+                    charIndex++;
+                } else {
+                    clearInterval(typewriterInterval);
+                    typewriterElement.classList.add('typing-done');
+                }
+            }, 75);
+        };
+
+        const setProgress = (percent) => {
+            const offset = circumference - (percent / 100) * circumference;
+            progressBar.style.strokeDashoffset = offset;
+        };
+
+        const startProcess = (target) => {
+            generatingView.style.display = 'block';
+            downloadView.style.display = 'none';
+            timerPopupOverlay.classList.add('show');
+            
+            let timeLeft = 15;
+            timerDisplay.textContent = timeLeft;
+
+            progressBar.style.strokeDashoffset = circumference;
+            setTimeout(() => setProgress((timeLeft / 15) * 100), 50);
+
+            startTypewriter();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                setProgress((timeLeft / 15) * 100);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    generatingView.style.display = 'none';
+                    downloadView.style.display = 'block';
+                    
+                    // UNLOCK the corresponding print button
+                    const printBtn = document.querySelector(`.download-btn[data-target="${target}"]`);
+                    if (printBtn) {
+                        printBtn.disabled = false;
+                        printBtn.classList.remove('disabled-btn');
+                    }
+                }
+            }, 1000);
+        };
+
+        const closeTimerPopup = () => {
+            timerPopupOverlay.classList.remove('show');
+            clearInterval(timerInterval);
+            clearInterval(typewriterInterval);
+        };
+        
+        const setupTimerForPreview = (target) => {
+            document.querySelector('#download-view #timer-popup-message').textContent = 'Certificate  Ready!';
+            document.querySelector('#download-view .popup-info').textContent = 'Your selected Certificate is now displayed. The Print button is now unlocked.';
+            
+            const oldBtn = document.getElementById('finalDownloadBtn');
+            const newBtn = oldBtn.cloneNode(true);
+            newBtn.textContent = 'OK';
+            oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+            newBtn.addEventListener('click', closeTimerPopup, { once: true });
+
+            startProcess(target);
+        };
+
+        // --- Event Listeners ---
+        form.addEventListener('input', updatePreviews);
+        reasonSelect.addEventListener('change', handleReasonChange);
+        useLastClassDate.addEventListener('change', handleLastClassSwitch);
+        useReligionListCheckbox.addEventListener('change', handleReligionSwitch);
+        useClassListCheckbox.addEventListener('change', handleClassSwitch);
+
+        religionSelect.addEventListener('change', () => {
+            if(religionSelect.value === 'Other') {
+                useReligionListCheckbox.checked = false;
+                handleReligionSwitch();
+                religionTextInput.focus();
+            }
+        });
+
+        districtInput.addEventListener('input', () => { issuePlaceInput.value = districtInput.value; });
+        fatherNameInput.addEventListener('input', () => { fatherNameOccupationInput.value = fatherNameInput.value.toUpperCase(); });
+        
+        // --- NEW Alert Popup Listeners ---
+        alertOkBtn.addEventListener('click', hideAlert);
+        alertPopupOverlay.addEventListener('click', (event) => {
+            if (event.target === alertPopupOverlay) {
+                hideAlert();
+            }
+        });
+
+        // --- Preview Button Listeners (MODIFIED) ---
+        function addPreviewListener(previewBtnId, previewContainer, downloadBtnTarget) {
+            document.getElementById(previewBtnId).addEventListener('click', () => {
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+                updatePreviews();
+                setActivePreview(previewContainer);
+                
+                // Logic to unlock the print button is now handled by the timer
+                setupTimerForPreview(downloadBtnTarget);
+            });
+        }
+        
+        addPreviewListener('premium-preview-2-btn', premiumPreviewContainer2, 'premium-preview-2-container');
+        addPreviewListener('premium-preview-4-btn', premiumPreviewContainer4, 'premium-preview-4-container');
+        addPreviewListener('premium-preview-5-btn', premiumPreviewContainer5, 'premium-preview-5-container');
+        addPreviewListener('premium-preview-6-btn', premiumPreviewContainer6, 'premium-preview-6-container');
+        addPreviewListener('premium-preview-8-btn', premiumPreviewContainer8, 'premium-preview-8-container');
+        addPreviewListener('premium-preview-10-btn', premiumPreviewContainer10, 'premium-preview-10-container');
+        addPreviewListener('premium-preview-11-btn', premiumPreviewContainer11, 'premium-preview-11-container');
+
+
+        // --- Event Listener for all Download Buttons (MODIFIED) ---
+        document.body.addEventListener('click', function(event) {
+            const targetButton = event.target;
+            if (targetButton.classList.contains('download-btn')) {
+                // NEW CHECK: If button is disabled, show alert and stop.
+                if (targetButton.disabled) {
+                    showAlert();
+                    return;
+                }
+
+                // If not disabled, proceed with original logic.
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    alert('Please fill out all required fields before printing.');
+                    return;
+                }
+                updatePreviews();
+
+                const targetId = targetButton.dataset.target;
+                const targetElement = document.getElementById(targetId);
+
+                if (!targetElement) return;
+                
+                // --- MODIFICATION START: REMOVED TIMER POPUP FOR DOWNLOAD ---
+                // The timer logic is now bypassed for direct printing.
+                
+                targetElement.classList.add('show-on-print');
+                window.print();
+                setTimeout(() => {
+                    targetElement.classList.remove('show-on-print');
+                }, 500);
+                
+                // --- MODIFICATION END ---
+            }
+        });
+
+        // --- Timer Popup Event Listeners ---
+        timerCloseBtn.addEventListener('click', closeTimerPopup);
+        timerPopupOverlay.addEventListener('click', (event) => {
+            if (event.target === timerPopupOverlay) {
+                closeTimerPopup();
+            }
+        });
+        
+        // --- Initial Load ---
+        loadData();
+        if (document.getElementById('schoolName').value === '') {
+            populateWithDemoData();
+        }
+        
+        // NEW: Disable all download buttons on initial load
+        allDownloadBtns.forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('disabled-btn');
+        });
+        
+        // On initial load, keep Preview 5 active but don't unlock its button
+        setActivePreview(premiumPreviewContainer5);
+
+        updatePreviews();
+    });
+    </script>
+</body>
+</html>
